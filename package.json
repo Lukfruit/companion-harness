@@ -1,0 +1,30 @@
+{
+  "name": "companion-harness",
+  "version": "0.1.0",
+  "description": "A thin app core for modular companion apps: modules as tabs, packs for a world, agent access",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./vite": { "types": "./vite.d.ts", "default": "./vite.js" }
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check:all": "node scripts/check-all.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-opener": "^2.7.3"
+  },
+  "peerDependencies": {
+    "svelte": "^5.56.3"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@tsconfig/svelte": "^5",
+    "@types/node": "^24",
+    "svelte": "^5.56.3",
+    "svelte-check": "^4.6.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16"
+  }
+}

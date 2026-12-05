@@ -1,0 +1,89 @@
+/* Shared look. Modules can use these variables and classes so every tab feels like one app. */
+:root {
+  --bg: #121316;
+  --panel: #191b20;
+  --hover: #23262d;
+  --line: #2a2d35;
+  --text: #e8e6e1;
+  --muted: #9a9890;
+  --accent: #d9a441;
+  --good: #6cc47f;
+  --warn: #e0b04a;
+  --bad: #e5675e;
+  color-scheme: dark;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+h1 { font-size: 22px; margin: 0 0 20px; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.error { color: var(--bad); }
+/* ---- Controls: text boxes, dropdowns and buttons are the same height side by side. ---- */
+input, select, textarea, button { font: inherit; line-height: 1.45; color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
+input, select, textarea { background: var(--bg); padding: 7px 10px; }
+input[type="checkbox"], input[type="radio"] { padding: 0; accent-color: var(--accent); }
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 28px; cursor: pointer;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239a9890' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+button { background: var(--hover); padding: 7px 12px; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #1a1405; font-weight: 600; }
+
+/* Collapse arrow, everywhere: an accent ▸ that turns to point down when open. On <details> it's
+   automatic; elsewhere use <span class="twisty" class:open={…}></span>. */
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before, .twisty::before {
+  content: "▸"; display: inline-block; width: 1em; text-align: center; margin-right: 4px;
+  color: var(--accent); font-size: 1.45em; line-height: 1; vertical-align: -0.1em; transition: transform 0.15s;
+}
+details[open] > summary::before, .twisty.open::before { transform: rotate(90deg); }
+.twisty { display: inline-block; }
+.twisty.solo::before { margin-right: 0; }
+
+/* ---- Shared building blocks. See UI.md for when to use which. ---- */
+.small { font-size: 12px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
+/* A button that looks like a link. */
+button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; }
+button.link:hover { text-decoration: underline; }
+
+/* Tabs inside a page: <div class="tabs" role="tablist"><button class:on={…}>…</button>…</div> */
+.tabs { display: flex; align-items: center; gap: 4px; margin: 16px 0 12px; border-bottom: 1px solid var(--line); }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 12px; color: var(--muted); }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+/* A row of controls (search box, dropdowns, buttons); add .grow to the one that should stretch. */
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+.toolbar > .grow { flex: 1; min-width: 200px; }
+/* Panels, and a responsive grid of them. */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+/* A plain data table. */
+table.list { border-collapse: collapse; width: 100%; }
+table.list th, table.list td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.list th { color: var(--muted); font-weight: 500; font-size: 12px; }
+table.list th.num, table.list td.num { text-align: right; }
+/* An item or currency icon with its text: <span class="chip"><img src=… width="16" height="16" alt="" />Name</span>. */
+.chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.chip img, img.item-icon { border-radius: 4px; flex: none; }
+/* A tooltip that shows at once on hover (the browser's own title tooltip takes about a second):
+   <span class="info" data-tip="How it's counted…">ⓘ</span>, or data-tip on any element. */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 50;
+  width: max-content; max-width: 320px; white-space: normal; text-align: left;
+  padding: 6px 9px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+  color: var(--text); font-size: 12px; font-weight: 400; line-height: 1.4; box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+  pointer-events: none;
+}
+.info { cursor: help; color: var(--muted); }
+.info:hover { color: var(--accent); }
