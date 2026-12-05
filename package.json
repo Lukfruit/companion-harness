@@ -1,6 +1,6 @@
 {
   "name": "companion-harness",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A thin app core for modular companion apps: modules as tabs, packs for a world, agent access",
   "type": "module",
   "license": "MIT",

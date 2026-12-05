@@ -209,7 +209,14 @@ export interface Plan<D extends ProjectDef = ProjectDef, A extends TaskInfo = Ta
 export const keyOf = (r: Ref) => `${r.kind}:${r.id}`;
 export const lc = (s: string) => s.trim().toLowerCase();
 
-export interface Recipe { via: string; makes: number; proportional: boolean; ingredients: { ref: Ref; count: number }[] }
+export interface Recipe {
+  via: string; makes: number; proportional: boolean; ingredients: { ref: Ref; count: number }[];
+  /**
+   * Needed once before making it at all, however many are made (a recipe to learn): planned the
+   * first time the plans make it, not again.
+   */
+  once?: { ref: Ref; count: number }[];
+}
 
 
 /** A container (or a conversion of things you own): bought with `cost` (names), gives `yields` on average. */
@@ -465,6 +472,8 @@ function planOnce(defs: ProjectDef[], src: SourceFactory, owned: Stock | null, o
   const owns = new Map(pool);
   /** What ways in your order have taken so far, across all parts. */
   const usedByWays = new Map<string, number>();
+  /** Recipes' `once` things already planned (by ref key). */
+  const onceDone = new Set<string>();
   /** What you have of something (a pool: of all its members). */
   const stock = (r: Ref): number => {
     const members = t.groupOf(r);
@@ -601,6 +610,11 @@ function planOnce(defs: ProjectDef[], src: SourceFactory, owned: Stock | null, o
       node.kind = t.stepKind(rec.via);
       node.made = rec.proportional ? short / rec.makes : Math.ceil(short / rec.makes);
       node.children = rec.ingredients.map((i) => expand(i.ref, Math.ceil(i.count * node.made), depth + 1));
+      for (const o of rec.once ?? []) {
+        if (onceDone.has(keyOf(o.ref))) continue;
+        onceDone.add(keyOf(o.ref));
+        node.children.push(expand(o.ref, o.count, depth + 1));
+      }
       node.ready = node.children.every((c) => c.done);
       return node;
     }
