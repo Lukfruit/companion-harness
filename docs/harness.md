@@ -48,8 +48,12 @@ nothing else, so a core change is made once, here, and both apps get it.
 Locally the apps use this folder by path. A published app can't: before pushing one, push this
 repository too, then point the app at it:
 
-- `package.json`: `"companion-harness": "github:<you>/companion-harness#v0.1.0"`
-- `src-tauri/Cargo.toml`: `companion-core = { git = "https://github.com/<you>/companion-harness", tag = "v0.1.0" }`
+- `package.json`: `"companion-harness": "github:Lukfruit/companion-harness#v0.1.0"`
+- `src-tauri/Cargo.toml`: `companion-core = { git = "https://github.com/Lukfruit/companion-harness", tag = "v0.1.0" }`
   (Cargo finds the `companion-core` crate in the repository's `rust/` folder).
 
-Keep the path versions while developing (e.g. on a local branch, or switch back after tagging).
+A published app still develops against the local folder, without changing those lines (see
+gw2-companion's README): `npm run harness:local` links `../companion-harness` into its
+node_modules, and a `.cargo/config.toml` (not committed) patches the git crate to the local path.
+To release a harness change: commit, tag (`v0.1.1`…), push with tags, then bump the tag in the
+apps.

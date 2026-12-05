@@ -5,7 +5,7 @@ packs that bring a world (a game, a bank…) with its own modules, and agent acc
 agent can ask the app questions. Tauri 2 (Rust) + Svelte 5 / TypeScript.
 
 It isn't an app on its own: an app is a small recipe on top of it (docs/harness.md). Apps built
-on it: [gw2-companion](../gw2-companion) (Guild Wars 2) and Life Companion.
+on it: [gw2-companion](https://github.com/Lukfruit/gw2-companion) (Guild Wars 2).
 
 ## What's here
 
