@@ -202,7 +202,7 @@ export interface Plan<D extends ProjectDef = ProjectDef, A extends TaskInfo = Ta
   /** Skills to level for what the plan makes, and the money that takes (also in total costs). */
   levels: Leveling[];
   levelMoney: number;
-  /** Containers bought with spare things (on the first plan, which owns them). */
+  /** Containers bought with spare things (on the first plan that needs what they give). */
   containers?: ContainerBuy[];
 }
 
@@ -446,9 +446,26 @@ export function planAll(defs: ProjectDef[], src: SourceFactory, owned: Stock | n
   // Feeders first: they make what the others spend.
   bought.sort((a, b) => Number(b.feeds) - Number(a.feeds));
   const plans = planOnce(defs, src, after, opts);
-  if (plans[0]) {
-    plans[0].containers = bought;
-    plans[0].offerMoney += bought.reduce((s, b) => s + b.money, 0);
+  // Each container shows on the first plan (in priority order) that needs something it gives;
+  // its contents go to the shared pool all the same.
+  const needsOf = first.map((p) => new Set([
+    ...p.buy.filter((x) => x.short > 0).map((x) => keyOf(x.ref)),
+    ...p.steps.filter((x) => x.short > 0 && !t.meta(x.ref).balance).map((x) => keyOf(x.ref)),
+  ]));
+  const ownerOf = (b: ContainerBuy): number => {
+    // A feeder goes with a container that spends what it makes.
+    if (b.feeds) {
+      const fed = bought.find((c) => !c.feeds && c.cost.some((x) => b.yields.some((y) => keyOf(y.ref) === keyOf(x.ref))));
+      return fed ? ownerOf(fed) : 0;
+    }
+    const i = needsOf.findIndex((n) => b.yields.some((y) => n.has(keyOf(y.ref))));
+    return i < 0 ? 0 : i;
+  };
+  for (const b of bought) {
+    const p = plans[ownerOf(b)];
+    if (!p) continue;
+    (p.containers ??= []).push(b);
+    p.offerMoney += b.money;
   }
   return plans;
 }

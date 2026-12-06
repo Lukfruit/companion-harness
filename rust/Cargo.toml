@@ -1,6 +1,6 @@
 [package]
 name = "companion-core"
-version = "0.1.1"
+version = "0.1.2"
 description = "The native core of companion-harness apps: storage, notifications, debug log, agent access"
 edition = "2024"
 license = "MIT"
